@@ -1,0 +1,11 @@
+# Выходные файлы генерации
+outputs/
+*.png
+*.jpg
+*.jpeg
+metadata.json
+
+# Кэш Jupyter
+.ipynb_checkpoints/
+__pycache__/
+

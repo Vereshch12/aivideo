@@ -1,0 +1,88 @@
+# ============================================
+# .env файл для Docker разработки
+# ============================================
+
+# ============================================
+# Node.js Backend
+# ============================================
+NODE_ENV=development
+PORT=3000
+JWT_SECRET=dev-secret-key-change-in-production
+
+# ============================================
+# Базы данных
+# ============================================
+# MongoDB (в Docker используйте имя сервиса)
+MONGODB_URI=mongodb://mongo:27017/aivideo
+
+# PostgreSQL (в Docker используйте имя сервиса)
+POSTGRES_HOST=postgres
+POSTGRES_PORT=5432
+POSTGRES_DB=aivideo
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+
+# ============================================
+# Python API (сервера с нейронками)
+# ============================================
+# Продакшн сервер (используется в docker-compose.prod.yml)
+# Теперь нет "наших" продакшн серверов - только пользовательские в проде
+# GPU_SERVER используется как тестовый у пользователя
+# GPU_SERVER_HOST=YOUR_GPU_SERVER_HOST
+# GPU_SERVER_SSH_PORT=YOUR_SSH_PORT
+# GPU_SERVER_USER=ferret
+# GPU_SERVER_PASSWORD=1415161718
+# Тестовый сервер для локальной разработки (используется в docker-compose.yml)
+GPU_TEST_SERVER_HOST=YOUR_GPU_SERVER_HOST
+GPU_TEST_SERVER_SSH_PORT=34778
+GPU_TEST_SERVER_USER=test
+GPU_TEST_SERVER_PASSWORD=1415161718
+
+# URL для подключения к Python API (через туннель)
+PYTHON_API_URL=http://gpu-proxy:8001
+# ============================================
+# Frontend
+# ============================================
+NEXT_PUBLIC_API_URL=http://localhost:3000
+CLIENT_ORIGIN=http://localhost:8080
+
+# ============================================
+# Cookies и сессии
+# ============================================
+COOKIE_SECURE=false
+COOKIE_SAME_SITE=lax
+
+# ============================================
+# JWT токены
+# ============================================
+ACCESS_TOKEN_EXPIRES=15m
+REFRESH_TOKEN_EXPIRES_IN=30d
+
+# ============================================
+# Хранилище файлов
+# ============================================
+STORAGE_TYPE=local
+LOCAL_STORAGE_PATH=/app/uploads/videos
+POST_MEDIA_STORAGE_PATH=/app/uploads/media_posts
+REMOTE_STORAGE_URL=
+
+USE_USER_SERVERS=false
+
+AIMLAPI_KEY=YOUR_AIMLAPI_KEY_HERE
+
+# ============================================
+# Analytics (ClickHouse)
+# ============================================
+CLICKHOUSE_HOST=clickhouse
+CLICKHOUSE_PORT=8123
+CLICKHOUSE_DB=aivideo_analytics
+CLICKHOUSE_USER=default
+CLICKHOUSE_PASSWORD=clickhouse_password
+
+# ============================================
+# Analytics Dashboard Access
+# ============================================
+ANALYTICS_DASHBOARD_USERNAME=admin
+ANALYTICS_DASHBOARD_PASSWORD=change_this_password_in_production
+
+ADMIN_PASSWORD=admin

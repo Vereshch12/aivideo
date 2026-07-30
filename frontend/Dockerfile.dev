@@ -1,0 +1,25 @@
+# frontend/Dockerfile.dev
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Копируем package.json и package-lock.json для установки зависимостей
+COPY package*.json ./
+
+# Устанавливаем зависимости (будут переустановлены при монтировании volume, но это для кэша)
+RUN npm install
+
+# Копируем скрипт для автоматической установки зависимостей
+COPY docker-entrypoint.sh /docker-entrypoint.sh
+# Удаляем Windows line endings и устанавливаем права
+RUN sed -i 's/\r$//' /docker-entrypoint.sh && chmod +x /docker-entrypoint.sh
+
+# Копируем всё остальное
+COPY . .
+
+# Экспонируем порт
+EXPOSE 8080
+
+# Используем entrypoint для автоматической установки зависимостей
+ENTRYPOINT ["/docker-entrypoint.sh"]
+CMD ["npm", "run", "dev"]

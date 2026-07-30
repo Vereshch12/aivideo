@@ -1,0 +1,29 @@
+{
+  "name": "ai-video-platform",
+  "version": "0.1.0",
+  "description": "Децентрализованная платформа для создания и распространения коротких AI-видео",
+  "private": true,
+  "workspaces": [
+    "backend/node",
+    "p2p"
+  ],
+  "scripts": {
+    "install:all": "npm install && cd backend/node && npm install && cd ../../p2p && npm install",
+    "dev:backend": "cd backend/node && npm run dev",
+    "dev:python": "cd backend/python && uvicorn main:app --reload",
+    "dev:frontend": "cd frontend && flutter run -d chrome",
+    "build:frontend": "cd frontend && flutter build web"
+  },
+  "keywords": [
+    "ai",
+    "video",
+    "p2p",
+    "decentralized",
+    "blockchain"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "normalize.css": "^8.0.1"
+  }
+}

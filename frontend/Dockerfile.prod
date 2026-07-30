@@ -1,0 +1,31 @@
+# Production Dockerfile для Next.js frontend
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Копируем package.json и package-lock.json для установки зависимостей
+COPY package*.json ./
+
+# Устанавливаем ВСЕ зависимости (включая dev для сборки)
+# Используем npm ci для точного воспроизведения зависимостей из package-lock.json
+RUN npm ci --prefer-offline --no-audit || npm install --prefer-offline --no-audit
+
+# Копируем исходный код
+COPY . .
+
+# Собираем production версию
+RUN npm run build
+
+# Удаляем dev зависимости после сборки для уменьшения размера образа
+RUN npm prune --production --no-audit
+
+EXPOSE 8080
+
+ENV NODE_ENV=production
+ENV PORT=8080
+ENV HOSTNAME="0.0.0.0"
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# Запускаем production сервер
+CMD ["npm", "start"]
+

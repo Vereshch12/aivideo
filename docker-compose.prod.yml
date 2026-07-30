@@ -1,0 +1,185 @@
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - app-network
+    command: mongod --quiet
+    logging:
+      driver: "none"
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: aivideo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    restart: unless-stopped
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5433:5432"
+    networks:
+      - app-network
+    command: postgres -c log_min_messages=error -c log_min_error_statement=error -c log_min_duration_statement=-1 -c log_statement=none -c log_connections=off -c log_disconnections=off -c log_line_prefix='' -c logging_collector=off
+    logging:
+      driver: "none"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_DB: aivideo_analytics
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-clickhouse_password}
+    ports:
+      - "127.0.0.1:8123:8123"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./backend/node/clickhouse/init:/docker-entrypoint-initdb.d
+    networks:
+      - app-network
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    logging:
+      driver: "none"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8123/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # gpu-proxy запускается динамически через скрипт после деплоя на GPU серверы из БД
+  # Если серверов нет - gpu-proxy не запускается
+  # gpu-proxy:
+  #   build:
+  #     context: .
+  #     dockerfile: deploy/docker/Dockerfile.gpu-tunnel
+  #   container_name: aivideo-gpu-proxy
+  #   restart: unless-stopped
+  #   env_file:
+  #     - .env
+  #   environment:
+  #     - GPU_SERVER_HOST=${GPU_SERVER_HOST}
+  #     - GPU_SERVER_SSH_PORT=${GPU_SERVER_SSH_PORT}
+  #     - GPU_SERVER_USER=${GPU_SERVER_USER}
+  #     - GPU_SERVER_PASSWORD=${GPU_SERVER_PASSWORD}
+  #   ports:
+  #     - "127.0.0.1:8001:8001"
+  #   networks:
+  #     - app-network
+
+  node:
+    build:
+      context: ./backend/node
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      # GPU функциональность отключена
+      - DISABLE_GPU=true
+      # В продакшене ВСЕГДА используем только пользовательские серверы
+      - USE_USER_SERVERS=true
+      # PYTHON_API_URL на основном сервере для API запросов
+      - PYTHON_API_URL=http://python:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./deploy:/app/deploy:ro  # Монтируем скрипты деплоя (read-only)
+      - ./backend/python:/app/backend/python:ro  # Монтируем Python код для деплоя
+    depends_on:
+      mongo:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+      python:
+        condition: service_healthy
+      # gpu-proxy запускается динамически после деплоя на GPU серверы
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  python:
+    build:
+      context: ./backend/python
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - AIMLAPI_KEY=${AIMLAPI_KEY}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./backend/python:/app:delegated
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=http://localhost:3000
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      node:
+        condition: service_healthy
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  postgres_data:
+  mongo_data:
+  clickhouse_data:
+
+networks:
+  app-network:
+    driver: bridge

@@ -1,0 +1,22 @@
+{
+  "name": "@aivideo/p2p",
+  "version": "0.1.0",
+  "description": "P2P модули для WebRTC и RxDB",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "p2p",
+    "webrtc",
+    "rxdb"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "simple-peer": "^9.11.1",
+    "ws": "^8.14.2"
+  }
+}
+

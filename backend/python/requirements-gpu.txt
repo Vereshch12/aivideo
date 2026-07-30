@@ -1,0 +1,15 @@
+# ML библиотеки для локальной генерации на GPU серверах
+# Используется только на пользовательских GPU серверах
+# Устанавливается через auto-setup-gpu-server.sh
+
+# PyTorch с CUDA (устанавливается через auto-setup-gpu-server.sh)
+torch>=2.0.0
+transformers>=4.35.0
+diffusers>=0.24.0
+bitsandbytes>=0.41.0
+accelerate>=0.25.0
+
+# Обработка изображений
+Pillow>=10.0.0
+numpy>=1.24.0
+

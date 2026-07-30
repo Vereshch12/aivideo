@@ -1,0 +1,13 @@
+# Базовые зависимости только для проверки синтаксиса в CI
+# ML библиотеки (torch, transformers, diffusers) не устанавливаются в CI
+# Они будут установлены на GPU серверах при деплое
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+python-dotenv==1.0.0
+python-multipart==0.0.6
+requests==2.31.0
+aiohttp==3.9.1
+Pillow>=10.0.0
+numpy>=1.24.0
+

@@ -1,0 +1,931 @@
+@import url('https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&display=swap');
+@import 'normalize.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Тёмная тема по умолчанию */
+  --background: #0a0a0a;
+  --foreground: #ffffff;
+  --card-bg: #1a1a1a;
+  --border-color: #333333;
+  --text-secondary: #a0a0a0;
+  --primary-500: #6700e6;
+  --primary-600: #5a00ce;
+  --primary-700: #4a00a8;
+  /* Текст на цветном фоне (кнопки и т.д.) */
+  --text-on-primary: #ffffff;
+  /* Тёмный текст для инпутов (одинаковый на обеих темах) */
+  --text-dark: #0a0a0a;
+  
+  /* Safe area insets для поддержки вырезов экрана и браузерных панелей */
+  --safe-area-inset-top: env(safe-area-inset-top, 0px);
+  --safe-area-inset-right: env(safe-area-inset-right, 0px);
+  --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-inset-left: env(safe-area-inset-left, 0px);
+  
+  /* Динамическая высота viewport - будет обновляться через JavaScript */
+  --vh: 1vh;
+  --dvh: 1dvh; /* Dynamic viewport height - поддерживается в современных браузерах */
+}
+
+/* Светлая тема */
+[data-theme="light"] {
+  --background: #f5f5f5;
+  --foreground: #1a1a1a;
+  --card-bg: #ffffff;
+  --border-color: #e0e0e0;
+  --text-secondary: #666666;
+  --primary-500: #6700e6;
+  --primary-600: #5a00ce;
+  --primary-700: #4a00a8;
+  /* Инвертированный текст для кнопок на цветном фоне */
+  --text-on-primary: #f5f5f5;
+  /* Тёмный текст для инпутов (одинаковый на обеих темах) */
+  --text-dark: #0a0a0a;
+}
+
+/* Тёмная тема (явно) */
+[data-theme="dark"] {
+  --background: #0a0a0a;
+  --foreground: #ffffff;
+  --card-bg: #1a1a1a;
+  --border-color: #333333;
+  --text-secondary: #a0a0a0;
+  /* Инвертированный текст для кнопок на цветном фоне */
+  --text-on-primary: #ffffff;
+  /* Тёмный текст для инпутов (одинаковый на обеих темах) */
+  --text-dark: #0a0a0a;
+}
+
+/* Светлая тема: Points и P2P — читаемость (упрощённые цвета) */
+[data-theme="light"] .points-page .text-white,
+[data-theme="light"] .p2p-page .text-white {
+  color: var(--foreground);
+}
+[data-theme="light"] .points-page .text-white\/50,
+[data-theme="light"] .points-page .text-white\/60,
+[data-theme="light"] .points-page .text-white\/70,
+[data-theme="light"] .points-page .text-white\/80,
+[data-theme="light"] .points-page .text-white\/90,
+[data-theme="light"] .p2p-page .text-white\/50,
+[data-theme="light"] .p2p-page .text-white\/60,
+[data-theme="light"] .p2p-page .text-white\/70,
+[data-theme="light"] .p2p-page .text-white\/80,
+[data-theme="light"] .p2p-page .text-white\/90 {
+  color: var(--text-secondary);
+}
+
+/* Стеклянный контейнер профиля — только на мобильной (как в Points/Feed) */
+.profile-page-glass {
+  background-color: rgba(0, 0, 0, 0.013);
+  border: 1px solid rgba(103, 0, 230, 0.15);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.02), 0 0 8px rgba(103, 0, 230, 0.06), inset 0 0 0 1px rgba(103, 0, 230, 0.08);
+}
+@media (min-width: 768px) {
+  .profile-page-glass {
+    background-color: transparent;
+    border: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+
+/* Кроссбраузерные базовые стили */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent; /* Убираем подсветку при тапе на мобильных */
+}
+
+html {
+  /* Используем динамическую высоту viewport */
+  height: 100%;
+  height: -webkit-fill-available; /* Для Safari */
+  height: 100dvh; /* Dynamic viewport height для современных браузеров */
+  -webkit-text-size-adjust: 100%; /* Предотвращаем автоматическое изменение размера текста в iOS */
+  -moz-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Плавная прокрутка */
+  scroll-behavior: smooth;
+  /* Для правильной работы safe areas на iOS - не добавляем padding, чтобы не ломать layout */
+  /* Safe areas будут обрабатываться на уровне компонентов */
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-source-code-pro), Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  /* НЕ добавляем padding для safe-area на body - это будет ломать layout */
+  /* Safe-area будет обрабатываться на уровне компонентов где нужно */
+  overscroll-behavior-y: none;
+  overscroll-behavior-x: none;
+  /* Предотвращаем bounce эффект на iOS */
+  -webkit-overflow-scrolling: touch;
+  /* Минимальная высота с поддержкой всех браузеров */
+  min-height: 100%;
+  min-height: -webkit-fill-available; /* Для Safari */
+  min-height: 100dvh; /* Dynamic viewport height */
+  min-height: calc(var(--vh, 1vh) * 100); /* Fallback для старых браузеров */
+  /* Предотвращаем выделение текста при свайпе на мобильных */
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  /* Улучшенный рендеринг шрифтов */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  /* Скрываем скроллбары по умолчанию, но разрешаем скролл на страницах генерации */
+  overflow: hidden;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Разрешаем скролл на страницах, которые имеют data-scrollable или data-page атрибут */
+body[data-page="generate"],
+body[data-page="scrollable"] {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  height: auto !important;
+  min-height: 100vh; /* Fallback для десктопа */
+  min-height: calc(var(--vh, 1vh) * 100); /* Для мобильных */
+  min-height: -webkit-fill-available; /* Для Safari */
+}
+
+body[data-page="generate"] > div,
+body[data-page="scrollable"] > div {
+  min-height: 100vh; /* Fallback для десктопа */
+  min-height: calc(var(--vh, 1vh) * 100); /* Для мобильных */
+  min-height: -webkit-fill-available; /* Для Safari */
+}
+
+/* Убеждаемся, что main контейнер может расширяться */
+body[data-page="generate"] main,
+body[data-page="scrollable"] main {
+  overflow: visible !important;
+  height: auto !important;
+  min-height: auto !important;
+}
+
+body[data-page="generate"]::-webkit-scrollbar,
+body[data-page="scrollable"]::-webkit-scrollbar {
+  width: 8px;
+}
+
+body[data-page="generate"]::-webkit-scrollbar-track,
+body[data-page="scrollable"]::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+body[data-page="generate"]::-webkit-scrollbar-thumb,
+body[data-page="scrollable"]::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
+body[data-page="generate"]::-webkit-scrollbar-thumb:hover,
+body[data-page="scrollable"]::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+body::-webkit-scrollbar {
+  display: none;
+}
+
+/* Разрешаем выделение текста в инпутах и текстовых областях */
+input,
+textarea,
+[contenteditable],
+.select-text {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@layer base {
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Fix autofill styles for inputs */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px var(--card-bg) inset !important;
+    -webkit-text-fill-color: var(--foreground) !important;
+    caret-color: var(--foreground) !important;
+  }
+
+  input[type="password"]:-webkit-autofill,
+  input[type="password"]:-webkit-autofill:hover,
+  input[type="password"]:-webkit-autofill:focus,
+  input[type="password"]:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px var(--card-bg) inset !important;
+    -webkit-text-fill-color: var(--foreground) !important;
+    caret-color: var(--foreground) !important;
+  }
+
+  input[type="email"]:-webkit-autofill,
+  input[type="email"]:-webkit-autofill:hover,
+  input[type="email"]:-webkit-autofill:focus,
+  input[type="email"]:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px var(--card-bg) inset !important;
+    -webkit-text-fill-color: var(--foreground) !important;
+    caret-color: var(--foreground) !important;
+  }
+}
+
+.video-player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9/16;
+  background: linear-gradient(135deg, #6700e6 0%, #3d008a 100%);
+}
+
+.pwa-install-prompt {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  background: var(--card-bg);
+  padding: 12px 24px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.05);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.pulse {
+  animation: pulse 2s infinite;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out;
+}
+
+@keyframes slide-in-from-top-4 {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-in-from-bottom-4 {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-in-from-left-4 {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-in-from-right-4 {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slide-in-from-bottom-6 {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes zoom-in-95 {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-in {
+  animation-fill-mode: both;
+}
+
+.fade-in {
+  animation: fade-in 0.5s ease-out;
+}
+
+.zoom-in-95 {
+  animation: zoom-in-95 0.2s ease-out;
+}
+
+.duration-200.zoom-in-95 {
+  animation-duration: 200ms;
+}
+
+.duration-200.fade-in {
+  animation-duration: 200ms;
+}
+
+.slide-in-from-top-4 {
+  animation: slide-in-from-top-4 0.2s ease-out;
+}
+
+.slide-in-from-bottom-4 {
+  animation: slide-in-from-bottom-4 0.2s ease-out;
+}
+
+.slide-in-from-left-4 {
+  animation: slide-in-from-left-4 0.2s ease-out;
+}
+
+.slide-in-from-right-4 {
+  animation: slide-in-from-right-4 0.2s ease-out;
+}
+
+.slide-in-from-bottom-6 {
+  animation: slide-in-from-bottom-6 0.2s ease-out;
+}
+
+@keyframes fade-transition {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.fade-transition {
+  animation: fade-transition 0.6s ease-in-out;
+}
+
+.handwritten {
+  font-family: 'Kalam', cursive;
+  font-weight: 400;
+}
+
+/* Для мобильных устройств */
+@media (max-width: 768px) {
+  .mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 0;
+  }
+
+  .mobile-nav-icon {
+    font-size: 24px !important;
+  }
+
+  .mobile-nav-text {
+    font-size: 12px !important;
+    margin-top: 4px !important;
+  }
+
+  /* На мобильных используем динамическую высоту для feed постов */
+  /* ДЕМО: Навбар скрыт, поэтому используем полную высоту экрана */
+  /* TODO: Вернуть вычитание 4rem при возврате навбара */
+  .feed-post-item {
+    /* Используем правильный синтаксис calc() с скобками */
+    /* Убрано вычитание 4rem (высота навбара) для демо - навбар скрыт */
+    height: calc((var(--vh, 1vh) * 100) - env(safe-area-inset-bottom, 0px)) !important;
+    min-height: calc((var(--vh, 1vh) * 100) - env(safe-area-inset-bottom, 0px)) !important;
+    max-height: calc((var(--vh, 1vh) * 100) - env(safe-area-inset-bottom, 0px)) !important;
+    position: relative;
+    /* Предотвращаем переполнение */
+    box-sizing: border-box;
+  }
+  
+  .feed-container {
+    /* Используем правильный синтаксис calc() с скобками */
+    /* Убрано вычитание 4rem (высота навбара) для демо - навбар скрыт */
+    height: calc((var(--vh, 1vh) * 100) - env(safe-area-inset-bottom, 0px)) !important;
+    min-height: calc((var(--vh, 1vh) * 100) - env(safe-area-inset-bottom, 0px)) !important;
+    max-height: calc((var(--vh, 1vh) * 100) - env(safe-area-inset-bottom, 0px)) !important;
+    position: relative;
+    overflow: hidden;
+    /* Добавляем отступ сверху для safe area */
+    padding-top: env(safe-area-inset-top, 0px);
+    /* Предотвращаем переполнение */
+    box-sizing: border-box;
+  }
+  
+  .feed-page-container {
+    /* Используем правильный синтаксис calc() */
+    height: calc(var(--vh, 1vh) * 100) !important;
+    min-height: calc(var(--vh, 1vh) * 100) !important;
+    max-height: calc(var(--vh, 1vh) * 100) !important;
+    position: relative;
+    overflow: hidden;
+    /* НЕ добавляем padding для safe-area здесь - это уже учитывается в feed-container (padding-top) и Navbar (padding-bottom) */
+    /* Предотвращаем переполнение */
+    box-sizing: border-box;
+  }
+  
+  /* Контейнер для постов - используем flex для вертикального расположения */
+  [data-video-container] {
+    position: relative;
+    width: 100%;
+    height: 100% !important;
+    /* Предотвращаем обрезание контента */
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    /* Предотвращаем переполнение */
+    box-sizing: border-box;
+  }
+  
+  /* Предотвращаем обрезание контента на мобильных */
+  /* ДЕМО: Убрано вычитание 4rem (высота навбара) - навбар скрыт */
+  /* TODO: Вернуть вычитание 4rem при возврате навбара */
+  .feed-post-item {
+    overflow: hidden;
+    width: 100%;
+    flex-shrink: 0;
+    flex: 0 0 calc((var(--vh, 1vh) * 100) - env(safe-area-inset-bottom, 0px));
+    height: calc((var(--vh, 1vh) * 100) - env(safe-area-inset-bottom, 0px)) !important;
+    /* Предотвращаем переполнение */
+    box-sizing: border-box;
+  }
+  
+  .feed-container {
+    overflow: hidden;
+    width: 100%;
+  }
+  
+  .feed-page-container {
+    overflow: hidden;
+    width: 100%;
+  }
+}
+
+/* На десктопе используем полную высоту без вычитания Navbar (Navbar только на мобильных) */
+/* Вычитаем высоту селектора типа фида (примерно 48px = 3rem) */
+@media (min-width: 768px) {
+  .feed-container {
+    height: calc(100vh - 3rem) !important;
+    min-height: calc(100vh - 3rem) !important;
+    max-height: calc(100vh - 3rem) !important;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    max-width: 450px;
+  }
+  
+  .feed-post-item {
+    height: calc(100vh - 3rem) !important;
+    min-height: calc(100vh - 3rem) !important;
+    max-height: calc(100vh - 3rem) !important;
+    position: relative;
+    width: 100%;
+    flex-shrink: 0;
+    flex: 0 0 calc(100vh - 3rem);
+  }
+  
+  .feed-page-container {
+    height: 100vh !important;
+    min-height: 100vh !important;
+    max-height: 100vh !important;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+  }
+  
+  /* Контейнер для постов - используем flex для вертикального расположения */
+  [data-video-container] {
+    position: relative;
+    width: 100%;
+    height: 100% !important;
+    /* Предотвращаем обрезание контента */
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    /* Предотвращаем переполнение */
+    box-sizing: border-box;
+  }
+}
+
+/* Глобальные правила для безопасного использования min-h-screen */
+.min-h-screen {
+  min-height: 100vh;
+}
+
+@media (max-width: 767px) {
+  .min-h-screen {
+    min-height: calc(var(--vh, 1vh) * 100);
+    min-height: -webkit-fill-available; /* Для Safari */
+  }
+}
+
+/* Для h-screen - используем динамическую высоту только на мобильных */
+.h-screen {
+  height: 100vh;
+}
+
+/* На мобильных устройствах используем динамическую высоту */
+@media (max-width: 767px) {
+  .h-screen {
+    height: calc(var(--vh, 1vh) * 100);
+    min-height: -webkit-fill-available; /* Для Safari */
+  }
+}
+
+/* Для fixed элементов снизу - учитываем safe-area */
+.fixed-bottom-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Для fixed элементов сверху - учитываем safe-area */
+.fixed-top-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Для fixed элементов слева - учитываем safe-area */
+.fixed-left-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+/* Для fixed элементов справа - учитываем safe-area */
+.fixed-right-safe {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Утилита для fullscreen контента с учетом safe areas */
+.fullscreen-safe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100vh;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+@media (max-width: 767px) {
+  .fullscreen-safe {
+    height: calc(var(--vh, 1vh) * 100);
+    min-height: -webkit-fill-available;
+  }
+}
+
+/* Утилита для контента, который должен занимать всю высоту экрана */
+.fill-screen {
+  width: 100%;
+  height: 100vh;
+}
+
+@media (max-width: 767px) {
+  .fill-screen {
+    height: calc(var(--vh, 1vh) * 100);
+    min-height: -webkit-fill-available;
+  }
+}
+
+/* Утилита для контента с минимальной высотой экрана */
+.min-fill-screen {
+  width: 100%;
+  min-height: 100vh;
+}
+
+@media (max-width: 767px) {
+  .min-fill-screen {
+    min-height: calc(var(--vh, 1vh) * 100);
+    min-height: -webkit-fill-available;
+  }
+}
+
+/* Предотвращение bounce эффекта на iOS */
+.no-bounce {
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Плавная прокрутка на мобильных */
+.smooth-scroll {
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+/* Предотвращение выделения текста на мобильных (для интерактивных элементов) */
+.no-select {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* Улучшенная производительность для анимаций на мобильных */
+.gpu-accelerated {
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Дополнительные кроссбраузерные утилиты */
+
+/* Предотвращение обрезания контента */
+.no-clip {
+  overflow: visible !important;
+  clip: auto !important;
+  clip-path: none !important;
+}
+
+/* Правильное отображение изображений на всех устройствах */
+img,
+video {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  /* Предотвращаем обрезание */
+  object-fit: contain;
+  /* Улучшенный рендеринг */
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+/* Поддержка для всех браузеров - flexbox */
+.flex {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+}
+
+/* Поддержка для всех браузеров - grid */
+.grid {
+  display: -ms-grid;
+  display: grid;
+}
+
+/* Исправление для Safari - backdrop-filter */
+.backdrop-blur {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* Исправление для старых браузеров - appearance */
+.appearance-none {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+/* Поддержка для всех браузеров - transition */
+.transition {
+  -webkit-transition: all 0.3s ease;
+  -moz-transition: all 0.3s ease;
+  -o-transition: all 0.3s ease;
+  transition: all 0.3s ease;
+}
+
+/* Исправление для iOS - input zoom */
+@media screen and (max-width: 768px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important; /* Предотвращает автоматический zoom в iOS Safari */
+  }
+}
+
+/* Поддержка для всех браузеров - transform */
+.transform {
+  -webkit-transform: translateZ(0);
+  -moz-transform: translateZ(0);
+  -ms-transform: translateZ(0);
+  transform: translateZ(0);
+}
+
+/* Исправление для Firefox - scrollbar */
+@-moz-document url-prefix() {
+  .scrollbar-hide {
+    scrollbar-width: none;
+  }
+}
+
+/* Поддержка для Edge - scrollbar */
+@supports (-ms-ime-align: auto) {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+  }
+}
+
+/* Исправление для WebKit браузеров (Chrome, Safari, Edge) */
+@supports (-webkit-appearance: none) {
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Тонкий скроллбар */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: var(--border-color);
+  border-radius: 3px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background-color: var(--primary-500);
+}
+
+/* Анимация сердца при двойном тапе */
+@keyframes heartBeat {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  15% {
+    transform: scale(1.2);
+  }
+  30% {
+    transform: scale(0.95);
+  }
+  45% {
+    transform: scale(1.1);
+  }
+  60% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* Красивый скролл для промтов и сценариев */
+.feed-scroll-container {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+.feed-scroll-container::-webkit-scrollbar {
+  width: 8px;
+}
+
+.feed-scroll-container::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 4px;
+}
+
+.feed-scroll-container::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--primary-500), var(--primary-600));
+  border-radius: 4px;
+  transition: background 0.3s ease;
+}
+
+.feed-scroll-container::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--primary-600), var(--primary-700));
+}
+
+/* Стили для карусели медиа в постах */
+.post-media-carousel .post-media-item {
+  transition: transform 0.5s cubic-bezier(0.25, 0.1, 0.25, 1), 
+              opacity 0.4s ease-out;
+  will-change: transform, opacity;
+  /* Используем transform3d для аппаратного ускорения */
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Отключаем transition во время drag для следования за пальцем */
+.post-media-carousel.is-dragging .post-media-item {
+  transition: none !important;
+}
+
+/* Анимация перехода между вкладками */
+@keyframes slideInFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-tab-content {
+  animation: slideInFromRight 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+}

@@ -1,0 +1,14 @@
+FROM alpine:latest
+
+# Установка SSH клиента, sshpass и netcat для healthcheck
+RUN apk add --no-cache openssh-client sshpass netcat-openbsd bash
+
+# Скрипт для запуска туннеля
+COPY deploy/docker/start-tunnel.sh /start-tunnel.sh
+RUN chmod +x /start-tunnel.sh && \
+    sed -i 's/\r$//' /start-tunnel.sh && \
+    dos2unix /start-tunnel.sh 2>/dev/null || sed -i 's/\r$//' /start-tunnel.sh
+
+# Используем sh вместо прямого вызова, чтобы избежать проблем с форматом
+CMD ["sh", "/start-tunnel.sh"]
+

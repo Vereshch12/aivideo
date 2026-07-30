@@ -1,0 +1,14 @@
+# Легкие зависимости для основного сервера (только API запросы)
+# ML библиотеки (torch, transformers, diffusers) устанавливаются только на GPU серверах
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+python-dotenv==1.0.0
+python-multipart==0.0.6
+requests==2.31.0
+aiohttp==3.9.1
+openai==1.12.0
+pymorphy2==0.9.1
+pymorphy2-dicts-ru==2.4.417127.4579844
+nltk==3.8.1
+
